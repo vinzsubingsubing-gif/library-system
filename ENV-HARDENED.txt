@@ -1,0 +1,11 @@
+# Ilagay sa .env bago ang testing window (hardened)
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://library.test
+BCRYPT_ROUNDS=12
+SESSION_DRIVER=database
+SESSION_LIFETIME=30
+SESSION_ENCRYPT=true
+SESSION_SECURE_COOKIE=true
+SESSION_HTTP_ONLY=true
+SESSION_SAME_SITE=lax
