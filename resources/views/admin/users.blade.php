@@ -1,15 +1,22 @@
 <x-app-layout>
-  @include('partials.subnav')
-  <div class="max-w-4xl mx-auto p-6">
-    <h2 class="text-xl font-bold mb-3">All Users (Admin)</h2>
-    <table class="w-full border bg-white">
-      <thead><tr class="text-left"><th class="p-2">ID</th><th>Name</th><th>Email</th><th>Role</th></tr></thead>
+  <p class="lf-kicker">admin / access control</p>
+  <h1 class="lf-h1">cat /etc/passwd</h1>
+  <p class="lf-sub">{{ $users->total() }} registered reader(s). Only admins can see this page.</p>
+
+  <div class="lf-tablewrap">
+    <table class="lf-table">
+      <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th></tr></thead>
       <tbody>
       @foreach ($users as $u)
-        <tr class="border-t"><td class="p-2">{{ $u->id }}</td><td>{{ $u->name }}</td><td>{{ $u->email }}</td><td>{{ $u->role }}</td></tr>
+        <tr>
+          <td class="lf-id">{{ $u->id }}</td>
+          <td>{{ $u->name }}</td>
+          <td>{{ $u->email }}</td>
+          <td><span class="lf-badge {{ $u->role === 'admin' ? 'b-admin' : 'b-user' }}">{{ $u->role }}</span></td>
+        </tr>
       @endforeach
       </tbody>
     </table>
-    <div class="mt-4">{{ $users->links() }}</div>
   </div>
+  <div class="lf-pager">{{ $users->links() }}</div>
 </x-app-layout>

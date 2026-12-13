@@ -1,53 +1,78 @@
 <x-app-layout>
-  @include('partials.subnav')
-  <div class="max-w-5xl mx-auto p-6">
-    @if (session('status')) <p class="mb-3 text-green-700">{{ session('status') }}</p> @endif
+  @php
+    $h = now()->hour;
+    $greet = $h < 5 ? 'Still debugging at this hour,' : ($h < 12 ? 'Good morning,' : ($h < 18 ? 'Good afternoon,' : 'Good evening,'));
+  @endphp
 
-    {{-- SEARCH / FILTER BAR --}}
-    <form method="GET" action="{{ route('books.index') }}" class="flex flex-wrap gap-2 mb-4">
-      <input name="q" value="{{ request('q') }}" maxlength="100" placeholder="Search title, author, ISBN..." class="border rounded p-2">
-      <select name="category" class="border rounded p-2">
-        <option value="">All categories</option>
-        @foreach ($categories as $c)
-          <option value="{{ $c }}" @selected(request('category') === $c)>{{ $c }}</option>
-        @endforeach
-      </select>
-      <button class="bg-blue-600 text-white px-4 rounded">Search</button>
-      @can('create', App\Models\Book::class)
-        <a href="{{ route('books.create') }}" class="px-4 py-2 bg-green-600 text-white rounded">+ Add Book</a>
-      @endcan
-    </form>
+  <p class="lf-kicker">{{ $greet }} {{ strtok(auth()->user()->name, ' ') }}.</p>
+  <h1 class="lf-h1">browse_the_stacks</h1>
+  <p class="lf-sub">{{ $books->total() }} file(s) indexed. The outside world can wait.</p>
 
-    <div class="grid md:grid-cols-3 gap-4">
-      @forelse ($books as $book)
-        <div class="border rounded p-4 bg-white">
+  @if (session('status')) <div class="lf-flash">&#10003; {{ session('status') }}</div> @endif
+
+  {{-- SEARCH / FILTER BAR --}}
+  <form method="GET" action="{{ route('books.index') }}" class="lf-grep">
+    <span class="lf-prompt">$ grep -i</span>
+    <input name="q" value="{{ request('q') }}" maxlength="100" placeholder="title, author or isbn" aria-label="Search">
+    <span class="lf-prompt">--category</span>
+    <select name="category" aria-label="Category">
+      <option value="">all</option>
+      @foreach ($categories as $c)
+        <option value="{{ $c }}" @selected(request('category') === $c)>{{ $c }}</option>
+      @endforeach
+    </select>
+    <button class="lf-btn">run</button>
+    @if (request('q') || request('category'))
+      <a href="{{ route('books.index') }}" class="lf-btn-ghost">clear</a>
+    @endif
+    @can('create', App\Models\Book::class)
+      <a href="{{ route('books.create') }}" class="lf-btn-ghost is-red">+ new_book</a>
+    @endcan
+  </form>
+
+  <div class="lf-grid">
+    @forelse ($books as $book)
+      @php $avail = $book->availableCopies(); @endphp
+      <article class="lf-file {{ $avail > 0 ? 'ok' : 'out' }}">
+        <div class="lf-file-bar"><i></i><i></i><i></i><span>{{ \Illuminate\Support\Str::slug($book->title, '_') }}.book</span></div>
+        <div class="lf-file-body">
           @if ($book->cover_path)
-            <img src="{{ route('books.cover', $book) }}" alt="cover" class="h-32 mb-2">
+            <img src="{{ route('books.cover', $book) }}" alt="Cover of {{ $book->title }}" class="lf-cover">
           @endif
-          <h3 class="font-bold"><a href="{{ route('books.show', $book) }}">{{ $book->title }}</a></h3>
-          <p class="text-sm">{{ $book->author }} · {{ $book->category }}</p>
-          <p class="text-sm text-gray-500">Available: {{ $book->availableCopies() }} / {{ $book->copies }}</p>
+          <h3><a href="{{ route('books.show', $book) }}">{{ $book->title }}</a></h3>
+          <div class="lf-lines">
+            <div><em>01</em><span>author</span><b>{{ $book->author }}</b></div>
+            <div><em>02</em><span>category</span><b>{{ $book->category }}</b></div>
+            <div><em>03</em><span>isbn</span><b>{{ $book->isbn }}</b></div>
+          </div>
+          <span class="lf-exit {{ $avail > 0 ? 'ok' : 'out' }}">
+            {{ $avail > 0 ? 'exit 0' : 'exit 1' }} &middot; {{ $avail }}/{{ $book->copies }} on shelf
+          </span>
 
-          @if ($book->availableCopies() > 0)
-            <a href="{{ route('borrowings.create', ['book' => $book->id]) }}" class="text-blue-600">Borrow</a>
-          @endif
-
-          @can('update', $book)
-            <a href="{{ route('books.edit', $book) }}" class="text-blue-600 ml-2">Edit</a>
-          @endcan
-          @can('delete', $book)
-            <form method="POST" action="{{ route('books.destroy', $book) }}" class="inline"
-                  onsubmit="return confirm('Delete this book?')">
-              @csrf @method('DELETE')
-              <button class="text-red-600 ml-2">Delete</button>
-            </form>
-          @endcan
+          <div class="lf-actions">
+            @if ($avail > 0)
+              <a href="{{ route('borrowings.create', ['book' => $book->id]) }}" class="lf-btn">Borrow</a>
+            @endif
+            <a href="{{ route('books.show', $book) }}" class="lf-link">open</a>
+            @can('update', $book)
+              <a href="{{ route('books.edit', $book) }}" class="lf-link">edit</a>
+            @endcan
+            @can('delete', $book)
+              <form method="POST" action="{{ route('books.destroy', $book) }}" class="lf-inline"
+                    x-data x-on:submit="if (!confirm('Delete this book?')) $event.preventDefault()">
+                @csrf @method('DELETE')
+                <button class="lf-link-red">delete</button>
+              </form>
+            @endcan
+          </div>
         </div>
-      @empty
-        <p>No books found.</p>
-      @endforelse
-    </div>
-
-    <div class="mt-4">{{ $books->links() }}</div>
+      </article>
+    @empty
+      <div class="lf-empty" style="grid-column:1/-1">
+        grep: no matches found.<br>Try fewer flags, or go touch a keyboard.
+      </div>
+    @endforelse
   </div>
+
+  <div class="lf-pager">{{ $books->links() }}</div>
 </x-app-layout>
