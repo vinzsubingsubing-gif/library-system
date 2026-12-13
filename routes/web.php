@@ -1,13 +1,13 @@
 <?php
 
 use App\Http\Controllers\Auth\RegisteredUserController;
-use App\Http\Controllers\{BookController, BorrowingController, ProfileController};
+use App\Http\Controllers\{BookController, BorrowingController, DashboardController, ProfileController};
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => redirect()->route('books.index'));
+Route::get('/', fn () => redirect()->route('dashboard'));
 
-Route::get('/dashboard', fn () => redirect()->route('books.index'))
+Route::get('/dashboard', DashboardController::class)
     ->middleware('auth')->name('dashboard');
 
 // Rate-limited registration (nauuna sa auth.php kaya ito ang mananaig)
