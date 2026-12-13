@@ -1,0 +1,131 @@
+/* Hermit Library - FX layer: spotlight, animated auth scene, bookshelf, dashboard, command palette */
+[x-cloak]{display:none!important}
+.lf-body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(520px circle at var(--mx,72%) var(--my,18%),rgba(242,191,78,.10),transparent 62%)}
+.lf-shell,.lf-scene,.lf-err-page{position:relative;z-index:1}
+.lf-main{animation:lfin .45s ease both}
+@keyframes lfin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.lf-kbd{font-family:var(--mono);font-size:.68rem;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:var(--muted);background:var(--bg)}
+
+/* ---------- sidebar extras ---------- */
+.lf-pal-btn{display:flex;align-items:center;justify-content:space-between;width:100%;margin:12px 0 4px;padding:9px 12px;cursor:pointer;
+  background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--muted);font-family:var(--mono);font-size:.78rem}
+.lf-pal-btn:hover{border-color:var(--yellow);color:var(--yellow)}
+.lf-nav a.is-active{box-shadow:inset 0 0 22px rgba(242,191,78,.08)}
+
+/* ---------- AUTH SCENE ---------- */
+.lf-scene{min-height:100vh;display:grid;grid-template-columns:1.15fr 1fr;overflow:hidden;background:var(--bg)}
+.lf-orb{position:absolute;border-radius:50%;filter:blur(95px);opacity:.34;animation:lfdrift 18s ease-in-out infinite alternate;pointer-events:none}
+.lf-orb.y{width:540px;height:540px;background:var(--yellow);top:-170px;left:-130px}
+.lf-orb.r{width:480px;height:480px;background:var(--red-deep);bottom:-170px;right:-110px;animation-delay:-7s}
+@keyframes lfdrift{to{transform:translate(80px,60px) scale(1.18)}}
+.lf-scan{position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0 1px,transparent 1px 3px)}
+.lf-hero2{position:relative;z-index:2;padding:52px 56px 90px;display:flex;flex-direction:column;justify-content:center;gap:26px}
+.lf-mega{margin:0;font-family:var(--mono);font-weight:800;font-size:clamp(3rem,7.2vw,6rem);line-height:.92;letter-spacing:-.05em;
+  background:linear-gradient(100deg,var(--yellow) 0%,var(--yellow-hi) 42%,var(--red) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lf-mega small{display:block;margin-top:16px;font-size:.2em;letter-spacing:.34em;font-weight:400;color:var(--muted);-webkit-text-fill-color:var(--muted)}
+.lf-termwin{max-width:560px!important;box-shadow:0 24px 60px -20px rgba(0,0,0,.8),0 0 0 1px rgba(242,191,78,.05)}
+.lf-term2{padding:16px 18px;font-family:var(--mono);font-size:.84rem;line-height:1.85;color:var(--muted);background:var(--bg)}
+.lf-type{display:block;overflow:hidden;white-space:nowrap;width:0;border-right:2px solid var(--yellow);opacity:0;
+  animation:lftype var(--s,.8s) steps(var(--n,20)) var(--d,0s) both}
+@keyframes lftype{0%{opacity:0;width:0}1%{opacity:1;width:0}100%{opacity:1;width:calc(var(--n) * 1ch);border-right-color:transparent}}
+.lf-term2 .y{color:var(--yellow);font-weight:700} .lf-term2 .r{color:var(--red)} .lf-term2 .c{color:var(--text)}
+.lf-chips{display:flex;flex-wrap:wrap;gap:10px}
+.lf-chip{font-family:var(--mono);font-size:.74rem;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(36,30,23,.7);color:var(--muted)}
+.lf-chip b{color:var(--yellow);font-weight:700}
+.lf-authcard2{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;padding:32px 32px 80px}
+.lf-gborder{width:100%;max-width:450px;padding:1.5px;border-radius:17px;background:linear-gradient(120deg,var(--yellow),var(--red),var(--yellow-hi),var(--red));
+  background-size:260% 260%;animation:lfshift 7s ease-in-out infinite alternate;box-shadow:0 30px 80px -30px rgba(242,191,78,.25)}
+@keyframes lfshift{0%{background-position:0% 50%}100%{background-position:100% 50%}}
+.lf-gcard{background:rgba(32,26,20,.94);backdrop-filter:blur(10px);border-radius:16px;overflow:hidden}
+.lf-gbody{padding:22px 24px 26px}
+.lf-gbody .lf-kicker{margin-bottom:14px}
+.lf-marquee{position:absolute;left:0;right:0;bottom:0;z-index:3;overflow:hidden;white-space:nowrap;padding:10px 0;
+  border-top:1px solid var(--line);background:rgba(22,18,14,.85);font-family:var(--mono);font-size:.74rem;color:var(--muted)}
+.lf-marquee .track{display:inline-block;padding-left:100%;animation:lfmarq 42s linear infinite}
+.lf-marquee b{color:var(--yellow);font-weight:400}
+@keyframes lfmarq{to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){.lf-orb,.lf-gborder,.lf-marquee .track,.lf-main{animation:none}.lf-type{animation:none;width:auto;opacity:1;border:0}}
+@media (max-width:860px){.lf-scene{grid-template-columns:1fr}.lf-hero2{display:none}.lf-authcard2{padding:28px 16px 80px}}
+
+/* ---------- DASHBOARD ---------- */
+.lf-banner{position:relative;overflow:hidden;padding:28px 30px;margin-bottom:24px;border-radius:16px;border:1px solid var(--line);
+  background:linear-gradient(135deg,rgba(242,191,78,.11),rgba(226,97,79,.08) 60%,transparent)}
+.lf-banner::after{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;
+  background:radial-gradient(rgba(226,97,79,.28),transparent 68%)}
+.lf-mega2{margin:6px 0 4px;font-family:var(--mono);font-weight:800;font-size:clamp(1.8rem,4vw,2.9rem);letter-spacing:-.03em;line-height:1.05}
+.lf-mega2 span{background:linear-gradient(100deg,var(--yellow),var(--red));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lf-banner .lf-actions{border:0;padding:0;margin-top:18px;position:relative;z-index:1}
+.lf-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-bottom:24px}
+.lf-stat{position:relative;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;
+  transition:transform .15s,border-color .15s}
+.lf-stat:hover{transform:translateY(-3px);border-color:var(--dim)}
+.lf-stat::after{content:"";position:absolute;right:-34px;top:-34px;width:120px;height:120px;border-radius:50%;
+  background:radial-gradient(var(--glow,rgba(242,191,78,.26)),transparent 70%)}
+.lf-stat.red{--glow:rgba(226,97,79,.30)}
+.lf-stat .num{position:relative;z-index:1;font-family:var(--mono);font-size:2.7rem;font-weight:800;line-height:1;color:var(--yellow)}
+.lf-stat.red .num{color:var(--red)}
+.lf-stat .lbl{position:relative;z-index:1;margin-top:10px;font-family:var(--mono);font-size:.7rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.lf-two{display:grid;grid-template-columns:1.45fr 1fr;gap:18px}
+@media (max-width:980px){.lf-two{grid-template-columns:1fr}}
+.lf-panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.lf-panel h2{margin:0;padding:12px 16px;font-family:var(--mono);font-size:.78rem;font-weight:400;letter-spacing:.06em;color:var(--muted);
+  background:var(--panel2);border-bottom:1px solid var(--line)}
+.lf-panel h2::before{content:"# ";color:var(--red)}
+.lf-panel .in{padding:14px 16px}
+.lf-log{list-style:none;margin:0;padding:0}
+.lf-log li{display:flex;align-items:center;gap:12px;padding:11px 16px;border-top:1px solid var(--line);font-size:.88rem}
+.lf-log li:first-child{border-top:0}
+.lf-log .dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--yellow);box-shadow:0 0 10px var(--yellow)}
+.lf-log .dot.s-cancelled{background:var(--red);box-shadow:0 0 10px var(--red)}
+.lf-log .dot.s-returned{background:var(--dim);box-shadow:none}
+.lf-log .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lf-log small{color:var(--dim);font-family:var(--mono);font-size:.7rem;white-space:nowrap}
+.lf-bar{display:grid;grid-template-columns:105px 1fr 26px;align-items:center;gap:10px;margin:12px 0;font-family:var(--mono);font-size:.78rem}
+.lf-bar .tr{height:10px;border-radius:99px;background:var(--bg);overflow:hidden}
+.lf-bar .tr i{display:block;height:100%;width:var(--w);border-radius:99px;background:linear-gradient(90deg,var(--yellow),var(--red));animation:lfgrow .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes lfgrow{from{width:0}}
+.lf-bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)} .lf-bar em{font-style:normal;color:var(--yellow);text-align:right}
+
+/* ---------- BOOKSHELF ---------- */
+.lf-seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:0 0 16px}
+.lf-seg button{background:var(--panel);color:var(--muted);border:0;padding:7px 16px;font-family:var(--mono);font-size:.78rem;cursor:pointer}
+.lf-seg button+button{border-left:1px solid var(--line)}
+.lf-seg button.on{background:var(--yellow);color:var(--yellow-ink);font-weight:700}
+.lf-case{background:linear-gradient(180deg,rgba(0,0,0,.18),transparent 30%),var(--bg2);border:1px solid var(--line);border-radius:14px;padding:26px 8px 4px;
+  box-shadow:inset 0 0 70px rgba(0,0,0,.45)}
+.lf-shelf{display:flex;align-items:flex-end;gap:6px;padding:0 22px;min-height:230px;position:relative}
+.lf-board{height:16px;margin:0 0 30px;border-radius:4px;background:linear-gradient(#5d4631,#3a2a1b);
+  box-shadow:0 12px 18px -8px rgba(0,0,0,.75),inset 0 2px 0 rgba(255,255,255,.09)}
+.lf-spine{position:relative;flex:none;display:flex;align-items:center;justify-content:center;width:var(--w,46px);height:var(--h,170px);
+  background:var(--c);color:var(--ink);border-radius:4px 4px 2px 2px;text-decoration:none;
+  box-shadow:inset -5px 0 0 rgba(0,0,0,.2),inset 3px 0 0 rgba(255,255,255,.14),0 4px 8px rgba(0,0,0,.35);
+  transition:transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .24s}
+.lf-spine::before{content:"";position:absolute;top:12px;left:7px;right:7px;height:3px;background:rgba(0,0,0,.26);box-shadow:0 7px 0 rgba(0,0,0,.26)}
+.lf-spine b{writing-mode:vertical-rl;transform:rotate(180deg);max-height:calc(var(--h) - 40px);margin-top:18px;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;font-family:var(--mono);font-size:.78rem;font-weight:700;letter-spacing:.02em}
+.lf-spine:hover,.lf-spine:focus-visible{transform:translateY(-16px) rotate(-2deg);outline:none;box-shadow:0 18px 26px rgba(0,0,0,.55),inset 3px 0 0 rgba(255,255,255,.2);z-index:5}
+.lf-spine.out{filter:saturate(.3) brightness(.65)}
+.lf-spine.out::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--red)}
+.lf-spine .tip{position:absolute;bottom:calc(100% + 14px);left:50%;width:220px;transform:translateX(-50%) translateY(8px);opacity:0;pointer-events:none;
+  background:var(--panel);color:var(--text);border:1px solid var(--yellow);border-radius:10px;padding:10px 12px;z-index:30;
+  font-family:var(--sans);font-size:.8rem;line-height:1.45;text-align:left;transition:opacity .18s,transform .18s;box-shadow:0 16px 30px rgba(0,0,0,.5)}
+.lf-spine .tip strong{display:block;color:var(--yellow);font-size:.86rem}
+.lf-spine .tip em{font-style:normal;font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+.lf-spine:hover .tip,.lf-spine:focus-visible .tip{opacity:1;transform:translateX(-50%)}
+.lf-shelf .lf-spine:first-child .tip{left:0;transform:translateY(8px)} .lf-shelf .lf-spine:first-child:hover .tip{transform:none}
+
+/* ---------- COMMAND PALETTE ---------- */
+.lf-pal{position:fixed;inset:0;z-index:100;display:none;align-items:flex-start;justify-content:center;padding:14vh 16px 0;
+  background:rgba(10,8,5,.72);backdrop-filter:blur(5px)}
+.lf-pal.open{display:flex}
+.lf-pal-box{width:100%;max-width:560px;background:var(--panel);border:1px solid var(--yellow);border-radius:14px;overflow:hidden;
+  box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 0 4px var(--yellow-soft);animation:lfin .18s ease both}
+.lf-pal-box input{display:block;width:100%;background:var(--bg)!important;color:var(--text)!important;border:0!important;border-bottom:1px solid var(--line)!important;
+  border-radius:0!important;box-shadow:none!important;padding:16px 18px!important;font-family:var(--mono);font-size:.95rem;outline:none}
+.lf-pal-list{list-style:none;margin:0;padding:6px;max-height:320px;overflow:auto}
+.lf-pal-list li{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:8px;cursor:pointer;font-family:var(--mono);font-size:.86rem}
+.lf-pal-list li small{color:var(--dim);font-size:.72rem}
+.lf-pal-list li.on{background:var(--yellow-soft);color:var(--yellow)}
+.lf-pal-list li.empty{color:var(--red);cursor:default}
