@@ -1,5 +1,11 @@
 <x-app-layout>
-  <h1 class="s-title">{{ auth()->user()->isAdmin() ? 'All Borrowings' : 'My Borrowings' }}</h1>
+  <div class="s-head">
+    <div>
+      <h1 class="s-title">{{ auth()->user()->isAdmin() ? 'All Borrowings' : 'My Borrowings' }}</h1>
+      <p class="s-sub">{{ $borrowings->total() }} record(s)</p>
+    </div>
+    <a href="{{ route('books.index') }}" class="s-btn">Find a book</a>
+  </div>
 
   @if (session('status')) <div class="s-flash">{{ session('status') }}</div> @endif
 
@@ -26,21 +32,21 @@
           <td>{{ $b->book->title }}</td>
           @can('admin') <td>{{ $b->user->name }}</td> @endcan
           <td><span class="s-badge {{ $b->status }}">{{ $b->status }}</span></td>
-          <td>{{ $b->due_date->format('Y-m-d') }}</td>
+          <td>{{ $b->due_date->format('M d, Y') }}</td>
           <td>{{ $b->notes }}</td>
-          <td>
+          <td class="s-actions">
             @can('update', $b) <a href="{{ route('borrowings.edit', $b) }}">Edit</a> @endcan
             @can('delete', $b)
               <form method="POST" action="{{ route('borrowings.destroy', $b) }}" style="display:inline"
                     x-data x-on:submit="if (!confirm('Remove this record?')) $event.preventDefault()">
                 @csrf @method('DELETE')
-                &nbsp;<button class="s-linkbtn s-red">Delete</button>
+                <button class="s-linkbtn s-red">Delete</button>
               </form>
             @endcan
           </td>
         </tr>
       @empty
-        <tr><td colspan="6" class="s-muted">No records.</td></tr>
+        <tr><td colspan="6" class="s-empty">No records.</td></tr>
       @endforelse
       </tbody>
     </table>
