@@ -1,37 +1,27 @@
 <x-app-layout>
   @php $avail = $book->availableCopies(); @endphp
-  <p class="lf-kicker">books / {{ \Illuminate\Support\Str::slug($book->title, '_') }}</p>
-  <h1 class="lf-h1">cat {{ \Illuminate\Support\Str::limit($book->title, 40) }}</h1>
-  <p class="lf-sub">&nbsp;</p>
+  <h1 class="s-title">{{ $book->title }}</h1>
 
-  @if (session('status')) <div class="lf-flash">&#10003; {{ session('status') }}</div> @endif
+  @if (session('status')) <div class="s-flash">{{ session('status') }}</div> @endif
 
-  <div class="lf-win" style="max-width:760px">
-    <div class="lf-win-bar"><i></i><i></i><i></i><span>{{ \Illuminate\Support\Str::slug($book->title, '_') }}.book</span></div>
-    <div class="lf-win-body">
-      @if ($book->cover_path)
-        <img src="{{ route('books.cover', $book) }}" alt="Cover of {{ $book->title }}" class="lf-cover" style="max-height:240px">
+  <div class="s-card">
+    @if ($book->cover_path)
+      <img src="{{ route('books.cover', $book) }}" alt="Cover" style="max-height:220px;border-radius:4px;margin-bottom:12px">
+    @endif
+    <p><strong>Author:</strong> {{ $book->author }}</p>
+    <p><strong>Category:</strong> {{ $book->category }}</p>
+    <p><strong>ISBN:</strong> {{ $book->isbn }}</p>
+    <p><strong>Available:</strong> {{ $avail }} / {{ $book->copies }}</p>
+    @if ($book->description) <p>{{ $book->description }}</p> @endif
+
+    <p style="margin-top:16px">
+      @if ($avail > 0)
+        <a href="{{ route('borrowings.create', ['book' => $book->id]) }}" class="s-btn">Borrow</a>
+      @else
+        <span class="s-muted">All copies are checked out.</span>
       @endif
-      <div class="lf-lines">
-        <div><em>01</em><span>title</span><b>{{ $book->title }}</b></div>
-        <div><em>02</em><span>author</span><b>{{ $book->author }}</b></div>
-        <div><em>03</em><span>category</span><b>{{ $book->category }}</b></div>
-        <div><em>04</em><span>isbn</span><b>{{ $book->isbn }}</b></div>
-        <div><em>05</em><span>copies</span><b>{{ $avail }} / {{ $book->copies }} available</b></div>
-      </div>
-      @if ($book->description)
-        <p class="lf-comment">// {{ $book->description }}</p>
-      @endif
-
-      <div class="lf-actions">
-        @if ($avail > 0)
-          <a href="{{ route('borrowings.create', ['book' => $book->id]) }}" class="lf-btn">Borrow this book</a>
-        @else
-          <span class="lf-exit out">exit 1 &middot; all copies checked out</span>
-        @endif
-        <a href="{{ route('books.index') }}" class="lf-link">&larr; back to stacks</a>
-        @can('update', $book) <a href="{{ route('books.edit', $book) }}" class="lf-link">edit</a> @endcan
-      </div>
-    </div>
+      @can('update', $book) <a href="{{ route('books.edit', $book) }}" class="s-btn s-btn-gray">Edit</a> @endcan
+      <a href="{{ route('books.index') }}" class="s-btn s-btn-gray">Back</a>
+    </p>
   </div>
 </x-app-layout>

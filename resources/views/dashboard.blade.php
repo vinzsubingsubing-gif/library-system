@@ -1,69 +1,35 @@
 <x-app-layout>
-  @php
-    $first = strtok(auth()->user()->name, ' ');
-    $max = max(1, (int) $categories->max('n'));
-  @endphp
+  <h1 class="s-title">Dashboard</h1>
+  <p class="s-muted">Welcome, {{ auth()->user()->name }}.</p>
 
-  <section class="lf-banner">
-    <p class="lf-kicker">{{ now()->format('l, d M Y') }} &middot; uptime: infinite</p>
-    <h1 class="lf-mega2">Welcome back, <span>{{ $first }}</span>.</h1>
-    <p class="lf-sub" style="margin:0">Days since last time outside: <b style="color:var(--yellow)">&infin;</b>. Your next chapter is already waiting.</p>
-    <div class="lf-actions">
-      <a href="{{ route('books.index') }}" class="lf-btn" data-cmd="Browse the stacks" data-hint="shelf view">Browse the stacks</a>
-      <a href="{{ route('borrowings.index') }}" class="lf-btn-ghost">{{ auth()->user()->isAdmin() ? 'All borrowings' : 'My borrowings' }}</a>
-      @can('admin')
-        <a href="{{ route('borrowings.index', ['status' => 'pending']) }}" class="lf-btn-ghost is-red" data-cmd="Review pending requests" data-hint="admin">Review pending</a>
-        <a href="{{ route('books.create') }}" class="lf-btn-ghost" data-cmd="Add new book" data-hint="admin">+ new_book</a>
-      @endcan
-    </div>
-  </section>
-
-  <div class="lf-stats">
-    <div class="lf-stat"><div class="num" data-count="{{ $stats['titles'] }}">{{ $stats['titles'] }}</div><div class="lbl">titles indexed</div></div>
-    <div class="lf-stat"><div class="num" data-count="{{ $stats['onShelf'] }}">{{ $stats['onShelf'] }}</div><div class="lbl">copies on shelf</div></div>
+  <div class="s-grid">
+    <div class="s-card s-stat"><strong>{{ $stats['titles'] }}</strong><span class="s-muted">Book titles</span></div>
+    <div class="s-card s-stat"><strong>{{ $stats['onShelf'] }}</strong><span class="s-muted">Copies available</span></div>
     @can('admin')
-      <div class="lf-stat red"><div class="num" data-count="{{ $stats['pending'] }}">{{ $stats['pending'] }}</div><div class="lbl">awaiting approval</div></div>
-      <div class="lf-stat"><div class="num" data-count="{{ $stats['readers'] }}">{{ $stats['readers'] }}</div><div class="lbl">registered readers</div></div>
+      <div class="s-card s-stat"><strong>{{ $stats['pending'] }}</strong><span class="s-muted">Pending requests</span></div>
+      <div class="s-card s-stat"><strong>{{ $stats['readers'] }}</strong><span class="s-muted">Registered users</span></div>
     @else
-      <div class="lf-stat"><div class="num" data-count="{{ $stats['active'] }}">{{ $stats['active'] }}</div><div class="lbl">my active requests</div></div>
+      <div class="s-card s-stat"><strong>{{ $stats['active'] }}</strong><span class="s-muted">My active requests</span></div>
     @endcan
-    <div class="lf-stat red"><div class="num" data-count="{{ $stats['overdue'] }}">{{ $stats['overdue'] }}</div><div class="lbl">{{ auth()->user()->isAdmin() ? 'overdue (all)' : 'my overdue' }}</div></div>
+    <div class="s-card s-stat"><strong>{{ $stats['overdue'] }}</strong><span class="s-muted">Overdue</span></div>
   </div>
 
-  <div class="lf-two">
-    <section class="lf-panel">
-      <h2>git log --oneline {{ auth()->user()->isAdmin() ? '--all' : '--mine' }}</h2>
-      <ul class="lf-log">
-        @forelse ($recent as $b)
-          <li>
-            <span class="dot s-{{ $b->status }}"></span>
-            <span class="t">
-              <span class="lf-id">#{{ $b->id }}</span>
-              {{ $b->book->title }}
-              @can('admin') <span style="color:var(--muted)">&middot; {{ $b->user->name }}</span> @endcan
-            </span>
-            <span class="lf-badge b-{{ $b->status }}">{{ $b->status }}</span>
-            <small>{{ $b->created_at->diffForHumans() }}</small>
-          </li>
-        @empty
-          <li><span class="t" style="color:var(--muted)">nothing here yet. go borrow something.</span></li>
-        @endforelse
-      </ul>
-    </section>
-
-    <section class="lf-panel">
-      <h2>top categories</h2>
-      <div class="in">
-        @forelse ($categories as $c)
-          <div class="lf-bar">
-            <span>{{ $c->category }}</span>
-            <div class="tr"><i style="--w:{{ round($c->n / $max * 100) }}%"></i></div>
-            <em>{{ $c->n }}</em>
-          </div>
-        @empty
-          <p class="lf-hint">No books yet.</p>
-        @endforelse
-      </div>
-    </section>
+  <h2 style="font-weight:600;margin:0 0 8px">Recent borrowings</h2>
+  <div class="s-scroll">
+    <table class="s-table">
+      <thead><tr><th>Book</th>@can('admin')<th>Borrower</th>@endcan<th>Status</th><th>Due date</th></tr></thead>
+      <tbody>
+      @forelse ($recent as $b)
+        <tr>
+          <td>{{ $b->book->title }}</td>
+          @can('admin') <td>{{ $b->user->name }}</td> @endcan
+          <td><span class="s-badge {{ $b->status }}">{{ $b->status }}</span></td>
+          <td>{{ $b->due_date->format('Y-m-d') }}</td>
+        </tr>
+      @empty
+        <tr><td colspan="4" class="s-muted">No records yet.</td></tr>
+      @endforelse
+      </tbody>
+    </table>
   </div>
 </x-app-layout>

@@ -1,1 +1,1 @@
-@include('errors._themed', ['code' => 404, 'title' => 'File not found', 'hint' => '$ ls   # it was never here. Check the path and try again.'])
+@include('errors._themed', ['code' => 404, 'title' => 'Page not found', 'hint' => 'The page you are looking for does not exist.'])

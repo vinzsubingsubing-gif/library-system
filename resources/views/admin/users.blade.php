@@ -1,22 +1,19 @@
 <x-app-layout>
-  <p class="lf-kicker">admin / access control</p>
-  <h1 class="lf-h1">cat /etc/passwd</h1>
-  <p class="lf-sub">{{ $users->total() }} registered reader(s). Only admins can see this page.</p>
-
-  <div class="lf-tablewrap">
-    <table class="lf-table">
+  <h1 class="s-title">Users</h1>
+  <div class="s-scroll">
+    <table class="s-table">
       <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th></tr></thead>
       <tbody>
       @foreach ($users as $u)
         <tr>
-          <td class="lf-id">{{ $u->id }}</td>
+          <td>{{ $u->id }}</td>
           <td>{{ $u->name }}</td>
           <td>{{ $u->email }}</td>
-          <td><span class="lf-badge {{ $u->role === 'admin' ? 'b-admin' : 'b-user' }}">{{ $u->role }}</span></td>
+          <td><span class="s-badge {{ $u->role === 'admin' ? 'admin' : '' }}">{{ $u->role }}</span></td>
         </tr>
       @endforeach
       </tbody>
     </table>
   </div>
-  <div class="lf-pager">{{ $users->links() }}</div>
+  <div class="s-pager">{{ $users->links() }}</div>
 </x-app-layout>

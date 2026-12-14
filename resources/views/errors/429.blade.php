@@ -1,1 +1,1 @@
-@include('errors._themed', ['code' => 429, 'title' => 'Too many requests', 'hint' => '# Slow down, hermit. Wait a minute and try again.'])
+@include('errors._themed', ['code' => 429, 'title' => 'Too many requests', 'hint' => 'Please wait a minute and try again.'])
